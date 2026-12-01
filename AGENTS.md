@@ -70,11 +70,11 @@ your tool has no skill support — read the file and follow it as instructions.
 
 | Task | Skill | Claude Code | GitHub Copilot | Kiro and other agents (tool-neutral wording) |
 |---|---|---|---|---|
-| Record or add a test scenario (from codegen output, a playwright-cli session, a described flow, or an Xray test case) | `test-record` | `.claude/skills/test-record/SKILL.md` | `.github/skills/test-record/SKILL.md` | `.kiro/skills/test-record/SKILL.md` |
-| Run a manual test case (file, Xray, Jira or pasted text) in a browser and produce a report | `test-run-manual` | `.claude/skills/test-run-manual/SKILL.md` | `.github/skills/test-run-manual/SKILL.md` | `.kiro/skills/test-run-manual/SKILL.md` |
+| Generate an automated test scenario (from codegen output, a playwright-cli session, a described flow, or an Xray test case) | `cb-generate` | `.claude/skills/cb-generate/SKILL.md` | `.github/skills/cb-generate/SKILL.md` | `.kiro/skills/cb-generate/SKILL.md` |
+| Run a manual test case (Xray, file, Jira or pasted text) in a browser and produce a report | `cb-run-manual` | `.claude/skills/cb-run-manual/SKILL.md` | `.github/skills/cb-run-manual/SKILL.md` | `.kiro/skills/cb-run-manual/SKILL.md` |
 | Drive a browser from the terminal (used by both skills above) | `playwright-cli` | `.claude/skills/playwright-cli/SKILL.md` | `.github/skills/playwright-cli/SKILL.md` | `.kiro/skills/playwright-cli/SKILL.md` |
 | Connect the project to CloudBeat (kit, project, first upload), upload/sync the latest code, change kit options | `cloudbeat-setup` | `/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit` (`.claude/commands/`) and `.claude/skills/cloudbeat-setup/` | `.github/skills/cloudbeat-setup/SKILL.md` (points to the same files) | `.kiro/skills/cloudbeat-setup/SKILL.md` (points to the same files) |
-| Run tests on CloudBeat; status, results and failures of a CloudBeat run | `cloudbeat-results` | `.claude/skills/cloudbeat-results/SKILL.md` | `.github/skills/cloudbeat-results/SKILL.md` | `.kiro/skills/cloudbeat-results/SKILL.md` |
+| Run the automated tests locally or on CloudBeat; status, results and failures of a CloudBeat run | `cb-run` | `.claude/skills/cb-run/SKILL.md` | `.github/skills/cb-run/SKILL.md` | `.kiro/skills/cb-run/SKILL.md` |
 
 Tools used by these workflows (both devDependencies):
 
@@ -84,7 +84,7 @@ Tools used by these workflows (both devDependencies):
   snapshots, and emits Playwright code for every action (`recording-start` / `recording-stop`). Keep
   sessions named (`-s=<name>`) and close them when done.
 
-`test-run-manual` uses the session name `manual` and writes `report.md` / `report.html` / `junit.xml`
+`cb-run-manual` uses the session name `manual` and writes `report.md` / `report.html` / `junit.xml`
 to `test-results/<run>/` (gitignored).
 
 All CloudBeat operations go through the CloudBeat CLI. Never ask for an API key or token in the chat: the
@@ -157,14 +157,13 @@ on this machine and no MCP server. **Never ask the user for Xray or Jira credent
    `Feature:` line. Execution keys usually change every cycle, so they are better set as the run variable
    `XRAY-EXEC` than written into the feature.
 
-**Keeping skills in sync:** each skill exists in `.claude/skills/`, `.github/skills/` (GitHub Copilot) and
-`.kiro/skills/`. The Copilot and Kiro copies are identical except for paths (`.github/skills/…` vs
-`.kiro/skills/…`) and the `cloudbeat-setup` title: they omit the `allowed-tools` frontmatter line and use
-tool-neutral wording instead of Claude Code tool names. `test-run-manual` has its own copy of
-`scripts/report.mjs` in each. When changing a skill, update all three copies.
-Exception: `cloudbeat-setup` and the `/cloudbeat*` commands belong to CloudBeat and are installed and
-updated by `npx cloudbeat-cli init --agent claude` (add `--force` to replace locally modified files) — don't
-edit them by hand; the Copilot and Kiro skills only point to them.
+**Where the skills come from:** the `cb-*` skills (`cb-generate`, `cb-run-manual`, `cb-run`), the
+`cloudbeat-setup` skill and the `/cloudbeat*` commands belong to CloudBeat. They are installed and updated by
+`npx cloudbeat-cli init --agent claude,copilot,kiro` (add `--force` to replace locally modified files), one
+source for all three agents: the Copilot and Kiro copies only leave out the `allowed-tools` line. Don't edit them
+by hand; project-specific rules belong in this file, which every skill's "study the project first" step reads.
+The Copilot and Kiro `cloudbeat-setup` skills only point to the wizard files in `.claude/`. `playwright-cli`
+comes from `@playwright/cli` (`npx playwright-cli install --skills`).
 
 ## License
 

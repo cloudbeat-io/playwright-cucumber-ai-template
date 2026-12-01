@@ -9,10 +9,9 @@ layout, page object rules, conventions, and how to record scenarios or run manua
 
 #[[file:AGENTS.md]]
 
-Kiro skills are in `.kiro/skills/` (`test-record`, `test-run-manual`, `playwright-cli`, `cloudbeat-setup`,
-`cloudbeat-results`). When you change a skill, apply the same change to its `.claude/skills/` and `.github/skills/`
-(GitHub Copilot) copies —
-except `cloudbeat-setup`, which only points to CloudBeat's own wizard files in `.claude/`.
+Kiro skills are in `.kiro/skills/` (`cb-generate`, `cb-run-manual`, `cb-run`, `playwright-cli`,
+`cloudbeat-setup`). The `cb-*` and CloudBeat skills are installed by `npx cloudbeat-cli init` (see "Where the
+skills come from" in `AGENTS.md`); don't edit them by hand.
 
 When any instructions tell the user to type `! <command>` (a Claude Code feature), ask them to run
 `<command>` in their own terminal instead.

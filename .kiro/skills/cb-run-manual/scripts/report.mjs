@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Progress + report helper for the test-run-manual skill.
+// Progress + report helper for the cb-run-manual skill.
 //
 //   node report.mjs progress <runDir>   print a one-line progress bar from <runDir>/results.json
 //   node report.mjs build <runDir>      write report.md, report.html and junit.xml into <runDir>
 //
-// results.json shape (written and updated by Claude during the run):
+// results.json shape (written and updated by the agent during the run):
 // {
-//   "testCase": { "id": "MIG-123", "title": "...", "source": "jira|file|chat", "sourceRef": "...",
+//   "testCase": { "id": "MIG-123", "title": "...", "source": "xray|jira|file|chat", "sourceRef": "...",
 //                 "url": "https://...", "preconditions": "...", "testData": { "Age": "30" } },
 //   "startedAt": "ISO", "finishedAt": "ISO | null", "browser": "chromium", "tester": "name",
 //   "steps": [ { "n": 1, "action": "...", "expected": "...", "data": "...",
