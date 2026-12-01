@@ -9,7 +9,7 @@
 A ready-to-use boilerplate for BDD UI test automation with
 [CucumberJS](https://github.com/cucumber/cucumber-js) + [Playwright](https://playwright.dev/) in
 TypeScript, set up for AI coding agents ([Claude Code](https://claude.com/claude-code),
-[Kiro](https://kiro.dev) and others that read `AGENTS.md`) and for running on [CloudBeat](https://cloudbeat.io).
+[GitHub Copilot](https://github.com/features/copilot), [Kiro](https://kiro.dev) and others that read `AGENTS.md`) and for running on [CloudBeat](https://cloudbeat.io).
 
 The sample suite tests the [Swag Labs demo shop](https://www.saucedemo.com) — login, product catalog,
 cart and checkout — so you can see every piece working before pointing it at your own application.
@@ -69,7 +69,7 @@ npx playwright install chromium   # install the Chromium browser
 npm test                          # run the sample suite in a visible browser
 ```
 
-Then open the folder in Claude Code or Kiro and try `/test-record` with a flow of your own.
+Then open the folder in Claude Code, GitHub Copilot or Kiro and try `/test-record` with a flow of your own.
 
 ## Running Tests
 
@@ -130,10 +130,14 @@ SLOWMO=1000 KEEP_OPEN=1 npm run test:saucedemo
 
 ## Working with an AI agent
 
-The repo ships skills for both Claude Code (`.claude/skills/`) and Kiro (`.kiro/skills/`), plus the
-project rules in `AGENTS.md`. Claude Code reads it through `CLAUDE.md`, Kiro through
-`.kiro/steering/project.md`, and other agents (Codex, Cursor, GitHub Copilot, Gemini CLI, …) read it
-directly; agents without skill support follow the `SKILL.md` files as plain instructions.
+The repo ships skills for Claude Code (`.claude/skills/`), GitHub Copilot (`.github/skills/`) and Kiro
+(`.kiro/skills/`), plus the project rules in `AGENTS.md`. Claude Code reads it through `CLAUDE.md`, GitHub
+Copilot directly and through `.github/copilot-instructions.md`, Kiro through `.kiro/steering/project.md`,
+and other agents (Codex, Cursor, Gemini CLI, …) read it directly; agents without skill support follow the
+`SKILL.md` files as plain instructions.
+
+GitHub Copilot picks up the skills in VS Code agent mode, Copilot CLI and the Copilot cloud agent; invoke
+them as `/test-record`, `/test-run-manual`, … or just describe the task.
 
 | Skill | What it does |
 |---|---|
@@ -241,7 +245,7 @@ Behind a company certificate authority, set `NODE_EXTRA_CA_CERTS=/path/to/compan
 | Run the smoke suite on CloudBeat | `/cloudbeat-results run suite "Smoke"` | Starts the suite, waits, saves a JUnit report to `test-results/cloudbeat/`, summarises failures and maps them to `features/`. |
 | What failed in run 12345? | `/cloudbeat-results run 12345` | Fetches the result of that run and explains the failures. |
 
-In Kiro and other agents, just ask in plain words — the `cloudbeat-setup` and `cloudbeat-results` skills
+In GitHub Copilot, Kiro and other agents, just ask in plain words — the `cloudbeat-setup` and `cloudbeat-results` skills
 are listed in `AGENTS.md`. The project and delivery method are remembered in `.cloudbeat/setup.md` (no
 secrets; safe to commit).
 
@@ -277,6 +281,8 @@ in the URL of the result page in CloudBeat).
 │                                 #   playwright-cli, cloudbeat-setup)
 ├── .claude/commands/             # /cloudbeat, /cloudbeat-sync, /cloudbeat-kit (installed by the CloudBeat CLI)
 ├── .claude/settings.json         # Blocks agents from reading ~/.cloudbeat (API key)
+├── .github/skills/               # GitHub Copilot copies of the same skills
+├── .github/copilot-instructions.md # Points GitHub Copilot to AGENTS.md + Copilot specifics
 ├── .kiro/skills/                 # Kiro copies of the same skills
 ├── .kiro/steering/project.md     # Points Kiro to AGENTS.md
 ├── AGENTS.md                     # Project rules for all AI agents (and humans)
@@ -308,7 +314,7 @@ Generated, gitignored: `reports/` (Cucumber HTML report, CloudBeat attachments),
    the fastest way is `/test-record` with a description of your first flow.
 3. Update `AGENTS.md` (intro, commands, locator fallback attribute) and the `package.json`
    name/scripts.
-4. Update the examples in `.claude/skills/test-record/SKILL.md` (and the Kiro copy) if you want the
+4. Update the examples in `.claude/skills/test-record/SKILL.md` (and the Copilot and Kiro copies) if you want the
    agent to see examples from your own app.
 
 ## Adding a Step Definition by hand
