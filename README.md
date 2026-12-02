@@ -9,7 +9,7 @@
 A ready-to-use boilerplate for BDD UI test automation with
 [CucumberJS](https://github.com/cucumber/cucumber-js) + [Playwright](https://playwright.dev/) in
 TypeScript, set up for AI coding agents ([Claude Code](https://claude.com/claude-code),
-[Kiro](https://kiro.dev) and others that read `AGENTS.md`) and for running on [CloudBeat](https://cloudbeat.io).
+[GitHub Copilot](https://github.com/features/copilot), [Kiro](https://kiro.dev) and others that read `AGENTS.md`) and for running on [CloudBeat](https://cloudbeat.io).
 
 The sample suite tests the [Swag Labs demo shop](https://www.saucedemo.com) — login, product catalog,
 cart and checkout — so you can see every piece working before pointing it at your own application.
@@ -46,15 +46,17 @@ follows are written down in [`AGENTS.md`](AGENTS.md).
 
 - **Gherkin features + page objects + thin step definitions**, with documented conventions
   (`AGENTS.md`) that both humans and AI agents follow.
-- **`/test-record`** — an agent skill that turns a recorded or described user flow into a Cucumber
-  scenario, page objects and step definitions.
-- **`/test-run-manual`** — an agent skill that runs a *manual* test case (from a file, Jira, or chat) in
+- **`/cb-generate`** — an agent skill that turns a recorded or described user flow, or an Xray test case,
+  into a Cucumber scenario, page objects and step definitions, and runs it.
+- **`/cb-run-manual`** — an agent skill that runs a *manual* test case (from Xray, a file, Jira, or chat) in
   a live browser, asks the tester for missing data or help finding elements, shows progress, and
   writes an HTML/Markdown/JUnit report.
 - **CloudBeat integration** — video, trace and screenshot attachments on failures when running on
   CloudBeat; remote browser support.
-- **`/cloudbeat`** and **`/cloudbeat-results`** — connect the project to CloudBeat and upload it straight
-  from your agent, run tests on CloudBeat, and ask about run results and failures.
+- **`/cloudbeat`** and **`/cb-run-auto`** — connect the project to CloudBeat and upload it straight from your
+  agent, run tests locally or on CloudBeat, and ask about run results and failures.
+- The `cb-*` skills and the CloudBeat wizard come from the CloudBeat CLI (`npx cloudbeat-cli init --agent
+  claude,copilot,kiro`), which also installs them into any other test project.
 - Debug helpers: headed by default, `SLOWMO`, `KEEP_OPEN`, `PWDEBUG`.
 
 ## Quick start
@@ -69,7 +71,7 @@ npx playwright install chromium   # install the Chromium browser
 npm test                          # run the sample suite in a visible browser
 ```
 
-Then open the folder in Claude Code or Kiro and try `/test-record` with a flow of your own.
+Then open the folder in Claude Code, GitHub Copilot or Kiro and try `/cb-generate` with a flow of your own.
 
 ## Running Tests
 
@@ -130,18 +132,22 @@ SLOWMO=1000 KEEP_OPEN=1 npm run test:saucedemo
 
 ## Working with an AI agent
 
-The repo ships skills for both Claude Code (`.claude/skills/`) and Kiro (`.kiro/skills/`), plus the
-project rules in `AGENTS.md`. Claude Code reads it through `CLAUDE.md`, Kiro through
-`.kiro/steering/project.md`, and other agents (Codex, Cursor, GitHub Copilot, Gemini CLI, …) read it
-directly; agents without skill support follow the `SKILL.md` files as plain instructions.
+The repo ships skills for Claude Code (`.claude/skills/`), GitHub Copilot (`.github/skills/`) and Kiro
+(`.kiro/skills/`), plus the project rules in `AGENTS.md`. Claude Code reads it through `CLAUDE.md`, GitHub
+Copilot directly and through `.github/copilot-instructions.md`, Kiro through `.kiro/steering/project.md`,
+and other agents (Codex, Cursor, Gemini CLI, …) read it directly; agents without skill support follow the
+`SKILL.md` files as plain instructions.
+
+GitHub Copilot picks up the skills in VS Code agent mode, Copilot CLI and the Copilot cloud agent; invoke
+them as `/cb-generate`, `/cb-run-manual`, … or just describe the task.
 
 | Skill | What it does |
 |---|---|
-| `test-record` | Recording / chat description → `.feature` + page objects + step definitions, then runs the new scenario |
-| `test-run-manual` | Executes a manual test case step by step in a visible browser and writes a test report |
+| `cb-generate` | Recording / chat description / Xray test case → `.feature` + page objects + step definitions, then runs the new scenario |
+| `cb-run-manual` | Executes a manual test case step by step in a visible browser and writes a test report |
 | `playwright-cli` | Low-level browser control used by the two skills above |
 | `cloudbeat-setup` | CloudBeat's own setup wizard (`/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit` in Claude Code): create the CloudBeat project, upload or Git-sync the code |
-| `cloudbeat-results` | Runs suites or test cases on CloudBeat and answers questions about runs, results and failures |
+| `cb-run-auto` | Runs the tests locally or on CloudBeat and answers questions about runs, results and failures |
 
 ### Record a new scenario
 
@@ -156,13 +162,13 @@ A browser and the Playwright Inspector open. Click through the flow; every actio
 too. Close the window when done, then ask the agent:
 
 ```
-/test-record convert recordings/codegen.js into a scenario in features/saucedemo/checkout.feature
+/cb-generate convert recordings/codegen.js into a scenario in features/saucedemo/checkout.feature
 ```
 
 **Option B — describe the flow in chat**
 
 ```
-/test-record Log in as standard_user, add the Sauce Labs Onesie to the cart, go to the cart,
+/cb-generate Log in as standard_user, add the Sauce Labs Onesie to the cart, go to the cart,
 remove it, and check that the cart is empty. Open the browser headed so I can watch.
 ```
 
@@ -172,7 +178,7 @@ objects and any missing step definitions (reusing existing steps), and runs the 
 ### Run a manual test case
 
 ```
-/test-run-manual
+/cb-run-manual
 ```
 
 The agent asks where the test case is (file — txt, docx, pdf, xlsx… —, Jira issue, or pasted text),
@@ -238,10 +244,10 @@ Behind a company certificate authority, set `NODE_EXTRA_CA_CERTS=/path/to/compan
 |---|---|---|
 | Connect this project to CloudBeat | `/cloudbeat` | Checks the CloudBeat Kit (already set up in this template), creates the CloudBeat project (type `CucumberJs`), and delivers the code by Git integration or upload. Asks before creating anything. |
 | Upload the latest code | `/cloudbeat-sync` | Git sync, or packs and uploads the folder (`.gitignore` is honored; `node_modules`, `.env*`, `.claude/` are never uploaded). |
-| Run the smoke suite on CloudBeat | `/cloudbeat-results run suite "Smoke"` | Starts the suite, waits, saves a JUnit report to `test-results/cloudbeat/`, summarises failures and maps them to `features/`. |
-| What failed in run 12345? | `/cloudbeat-results run 12345` | Fetches the result of that run and explains the failures. |
+| Run the smoke suite on CloudBeat | `/cb-run-auto run suite "Smoke" on CloudBeat` | Starts the suite, waits, saves a JUnit report to `test-results/cloudbeat/`, summarises failures and maps them to `features/`. |
+| What failed in run 12345? | `/cb-run-auto what failed in run 12345?` | Fetches the result of that run and explains the failures. |
 
-In Kiro and other agents, just ask in plain words — the `cloudbeat-setup` and `cloudbeat-results` skills
+In GitHub Copilot, Kiro and other agents, just ask in plain words — the `cloudbeat-setup` and `cb-run-auto` skills
 are listed in `AGENTS.md`. The project and delivery method are remembered in `.cloudbeat/setup.md` (no
 secrets; safe to commit).
 
@@ -273,10 +279,12 @@ in the URL of the result page in CloudBeat).
 │   ├── config.ts                 # BASE_URL, credentials
 │   └── world.ts                  # Browser per scenario, CloudBeat hooks, debug options
 ├── scripts/cloudbeat-set-url.mjs # Saves the CloudBeat URL for the CLI (custom / self-hosted CloudBeat)
-├── .claude/skills/               # Claude Code skills (test-record, test-run-manual, cloudbeat-results,
-│                                 #   playwright-cli, cloudbeat-setup)
+├── .claude/skills/               # Claude Code skills (cb-generate, cb-run-manual, cb-run-auto and cloudbeat-setup,
+│                                 #   installed by the CloudBeat CLI; playwright-cli)
 ├── .claude/commands/             # /cloudbeat, /cloudbeat-sync, /cloudbeat-kit (installed by the CloudBeat CLI)
 ├── .claude/settings.json         # Blocks agents from reading ~/.cloudbeat (API key)
+├── .github/skills/               # GitHub Copilot copies of the same skills
+├── .github/copilot-instructions.md # Points GitHub Copilot to AGENTS.md + Copilot specifics
 ├── .kiro/skills/                 # Kiro copies of the same skills
 ├── .kiro/steering/project.md     # Points Kiro to AGENTS.md
 ├── AGENTS.md                     # Project rules for all AI agents (and humans)
@@ -305,11 +313,11 @@ Generated, gitignored: `reports/` (Cucumber HTML report, CloudBeat attachments),
 
 1. Set `BASE_URL` (or change the default in `support/config.ts`) to your application.
 2. Replace `features/saucedemo/`, the saucedemo page objects and step definitions with your own —
-   the fastest way is `/test-record` with a description of your first flow.
+   the fastest way is `/cb-generate` with a description of your first flow.
 3. Update `AGENTS.md` (intro, commands, locator fallback attribute) and the `package.json`
    name/scripts.
-4. Update the examples in `.claude/skills/test-record/SKILL.md` (and the Kiro copy) if you want the
-   agent to see examples from your own app.
+4. Put rules specific to your app in `AGENTS.md`: the `cb-generate` skill studies the project (and reads
+   `AGENTS.md`) before writing code. Don't edit the `cb-*` skills themselves; `npx cloudbeat-cli init` updates them.
 
 ## Adding a Step Definition by hand
 
