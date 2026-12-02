@@ -79,6 +79,8 @@ down in [`AGENTS.md`](AGENTS.md) so people and agents keep following them.
 
 - **Gherkin features + page objects + thin step definitions**, with documented conventions
   (`AGENTS.md`) that both humans and AI agents follow.
+- **`/cb-design`** — an agent skill that designs manual test cases from a Jira story or acceptance criteria,
+  checks them against the app in a browser, and creates them in Xray linked to the story.
 - **`/cb-generate`** — an agent skill that turns a recorded or described user flow, or an Xray test case,
   into a Cucumber scenario, page objects and step definitions, and runs it.
 - **`/cb-run-manual`** — an agent skill that runs a *manual* test case (from Xray, a file, Jira, or chat) in
@@ -177,6 +179,7 @@ them as `/cb-generate`, `/cb-run-manual`, … or just describe the task.
 
 | Skill | What it does |
 |---|---|
+| `cb-design` | Story or acceptance criteria → manual test cases, checked in the app, created in Xray and linked to the story |
 | `cb-generate` | Recording / chat description / Xray test case → `.feature` + page objects + step definitions, then runs the new scenario |
 | `cb-run-manual` | Executes a manual test case step by step in a visible browser and writes a test report |
 | `playwright-cli` | Low-level browser control used by the two skills above |
@@ -316,9 +319,9 @@ in the URL of the result page in CloudBeat).
 │   ├── navigation.ts             # Opens pages and checks the HTTP answer
 │   └── world.ts                  # Browser per scenario, CloudBeat hooks, debug options
 ├── scripts/cloudbeat-set-url.mjs # Saves the CloudBeat URL for the CLI (custom / self-hosted CloudBeat)
-├── .claude/skills/               # Claude Code skills (cb-generate, cb-run-manual, cb-run-auto and cloudbeat-setup,
+├── .claude/skills/               # Claude Code skills (cb-design, cb-generate, cb-run-manual, cb-run-auto, cloudbeat-setup,
 │                                 #   installed by the CloudBeat CLI; playwright-cli)
-├── .claude/commands/             # /cloudbeat, /cloudbeat-sync, /cloudbeat-kit (installed by the CloudBeat CLI)
+├── .claude/commands/             # /cloudbeat, /cloudbeat-sync, /cloudbeat-kit, /cloudbeat-fix (installed by the CloudBeat CLI)
 ├── .claude/settings.json         # Blocks agents from reading ~/.cloudbeat (API key)
 ├── .github/skills/               # GitHub Copilot copies of the same skills
 ├── .github/copilot-instructions.md # Points GitHub Copilot to AGENTS.md + Copilot specifics

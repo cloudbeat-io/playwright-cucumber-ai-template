@@ -73,6 +73,7 @@ your tool has no skill support — read the file and follow it as instructions.
 
 | Task | Skill | Claude Code | GitHub Copilot | Kiro and other agents (tool-neutral wording) |
 |---|---|---|---|---|
+| Design manual test cases from a Jira story or acceptance criteria, and create them in Xray linked to the story | `cb-design` | `.claude/skills/cb-design/SKILL.md` | `.github/skills/cb-design/SKILL.md` | `.kiro/skills/cb-design/SKILL.md` |
 | Generate an automated test scenario (from codegen output, a playwright-cli session, a described flow, or an Xray test case) | `cb-generate` | `.claude/skills/cb-generate/SKILL.md` | `.github/skills/cb-generate/SKILL.md` | `.kiro/skills/cb-generate/SKILL.md` |
 | Run a manual test case (Xray, file, Jira or pasted text) in a browser and produce a report | `cb-run-manual` | `.claude/skills/cb-run-manual/SKILL.md` | `.github/skills/cb-run-manual/SKILL.md` | `.kiro/skills/cb-run-manual/SKILL.md` |
 | Drive a browser from the terminal (used by both skills above) | `playwright-cli` | `.claude/skills/playwright-cli/SKILL.md` | `.github/skills/playwright-cli/SKILL.md` | `.kiro/skills/playwright-cli/SKILL.md` |
@@ -160,7 +161,7 @@ on this machine and no MCP server. **Never ask the user for Xray or Jira credent
    `Feature:` line. Execution keys usually change every cycle, so they are better set as the run variable
    `XRAY-EXEC` than written into the feature.
 
-**Where the skills come from:** the `cb-*` skills (`cb-generate`, `cb-run-manual`, `cb-run-auto`), the
+**Where the skills come from:** the `cb-*` skills (`cb-design`, `cb-generate`, `cb-run-manual`, `cb-run-auto`), the
 `cloudbeat-setup` skill and the `/cloudbeat*` commands belong to CloudBeat. They are installed and updated by
 `npx cloudbeat-cli init --agent claude,copilot,kiro` (add `--force` to replace locally modified files), one
 source for all three agents: the Copilot and Kiro copies only leave out the `allowed-tools` line. Don't edit them
