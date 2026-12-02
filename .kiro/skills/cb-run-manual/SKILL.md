@@ -17,9 +17,9 @@ Where this file says "ask a multiple-choice question", use your agent's question
 
 ## 0. Preflight
 
-`npx playwright-cli --version`. When it's missing: `npm i -D @playwright/cli` in a Node project, otherwise
-`npm i -g @playwright/cli` (ask before installing). `npx playwright-cli install-browser` when it reports no
-browser.
+`npx --no-install playwright-cli --version` (a plain `npx playwright-cli` may fetch an unrelated package of that
+name). When it's missing: `npm i -D @playwright/cli` in a Node project, otherwise `npm i -g @playwright/cli` (ask
+before installing). If `open` fails because no browser is installed, `npx playwright-cli install-browser`.
 
 ## 1. Ask where the test case is
 
@@ -163,3 +163,5 @@ the project's code in CloudBeat.
 
 - `npx playwright-cli list` must show no `manual` session left open (unless the tester asked to keep it).
 - Leave `test-results/<run>/` in place: it is the evidence. Don't commit it.
+- playwright-cli keeps snapshots and logs in `.playwright-cli/` in the project: delete it, or suggest adding it to
+  the ignore file.
