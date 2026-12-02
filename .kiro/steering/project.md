@@ -9,7 +9,7 @@ layout, page object rules, conventions, and how to record scenarios or run manua
 
 #[[file:AGENTS.md]]
 
-Kiro skills are in `.kiro/skills/` (`cb-generate`, `cb-run-manual`, `cb-run`, `playwright-cli`,
+Kiro skills are in `.kiro/skills/` (`cb-generate`, `cb-run-manual`, `cb-run-auto`, `playwright-cli`,
 `cloudbeat-setup`). The `cb-*` and CloudBeat skills are installed by `npx cloudbeat-cli init` (see "Where the
 skills come from" in `AGENTS.md`); don't edit them by hand.
 

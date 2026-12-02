@@ -6,7 +6,7 @@ this file, for anything that isn't specific to GitHub Copilot.
 
 ## GitHub Copilot specifics
 
-- Copilot's skills are in `.github/skills/`: `cb-generate`, `cb-run-manual`, `cb-run`, `playwright-cli` and
+- Copilot's skills are in `.github/skills/`: `cb-generate`, `cb-run-manual`, `cb-run-auto`, `playwright-cli` and
   `cloudbeat-setup`. They can be invoked as `/cb-generate`, `/cb-run-manual`, etc.
   Use them for the matching tasks in the "Agent skills" table of `AGENTS.md`.
 - `.claude/skills/` holds the Claude Code copies of the same skills (Claude Code tool names and slash

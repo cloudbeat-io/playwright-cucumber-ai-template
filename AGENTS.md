@@ -74,7 +74,7 @@ your tool has no skill support — read the file and follow it as instructions.
 | Run a manual test case (Xray, file, Jira or pasted text) in a browser and produce a report | `cb-run-manual` | `.claude/skills/cb-run-manual/SKILL.md` | `.github/skills/cb-run-manual/SKILL.md` | `.kiro/skills/cb-run-manual/SKILL.md` |
 | Drive a browser from the terminal (used by both skills above) | `playwright-cli` | `.claude/skills/playwright-cli/SKILL.md` | `.github/skills/playwright-cli/SKILL.md` | `.kiro/skills/playwright-cli/SKILL.md` |
 | Connect the project to CloudBeat (kit, project, first upload), upload/sync the latest code, change kit options | `cloudbeat-setup` | `/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit` (`.claude/commands/`) and `.claude/skills/cloudbeat-setup/` | `.github/skills/cloudbeat-setup/SKILL.md` (points to the same files) | `.kiro/skills/cloudbeat-setup/SKILL.md` (points to the same files) |
-| Run the automated tests locally or on CloudBeat; status, results and failures of a CloudBeat run | `cb-run` | `.claude/skills/cb-run/SKILL.md` | `.github/skills/cb-run/SKILL.md` | `.kiro/skills/cb-run/SKILL.md` |
+| Run the automated tests locally or on CloudBeat; status, results and failures of a CloudBeat run | `cb-run-auto` | `.claude/skills/cb-run-auto/SKILL.md` | `.github/skills/cb-run-auto/SKILL.md` | `.kiro/skills/cb-run-auto/SKILL.md` |
 
 Tools used by these workflows (both devDependencies):
 
@@ -157,7 +157,7 @@ on this machine and no MCP server. **Never ask the user for Xray or Jira credent
    `Feature:` line. Execution keys usually change every cycle, so they are better set as the run variable
    `XRAY-EXEC` than written into the feature.
 
-**Where the skills come from:** the `cb-*` skills (`cb-generate`, `cb-run-manual`, `cb-run`), the
+**Where the skills come from:** the `cb-*` skills (`cb-generate`, `cb-run-manual`, `cb-run-auto`), the
 `cloudbeat-setup` skill and the `/cloudbeat*` commands belong to CloudBeat. They are installed and updated by
 `npx cloudbeat-cli init --agent claude,copilot,kiro` (add `--force` to replace locally modified files), one
 source for all three agents: the Copilot and Kiro copies only leave out the `allowed-tools` line. Don't edit them

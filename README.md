@@ -53,7 +53,7 @@ follows are written down in [`AGENTS.md`](AGENTS.md).
   writes an HTML/Markdown/JUnit report.
 - **CloudBeat integration** — video, trace and screenshot attachments on failures when running on
   CloudBeat; remote browser support.
-- **`/cloudbeat`** and **`/cb-run`** — connect the project to CloudBeat and upload it straight from your
+- **`/cloudbeat`** and **`/cb-run-auto`** — connect the project to CloudBeat and upload it straight from your
   agent, run tests locally or on CloudBeat, and ask about run results and failures.
 - The `cb-*` skills and the CloudBeat wizard come from the CloudBeat CLI (`npx cloudbeat-cli init --agent
   claude,copilot,kiro`), which also installs them into any other test project.
@@ -147,7 +147,7 @@ them as `/cb-generate`, `/cb-run-manual`, … or just describe the task.
 | `cb-run-manual` | Executes a manual test case step by step in a visible browser and writes a test report |
 | `playwright-cli` | Low-level browser control used by the two skills above |
 | `cloudbeat-setup` | CloudBeat's own setup wizard (`/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit` in Claude Code): create the CloudBeat project, upload or Git-sync the code |
-| `cb-run` | Runs the tests locally or on CloudBeat and answers questions about runs, results and failures |
+| `cb-run-auto` | Runs the tests locally or on CloudBeat and answers questions about runs, results and failures |
 
 ### Record a new scenario
 
@@ -244,10 +244,10 @@ Behind a company certificate authority, set `NODE_EXTRA_CA_CERTS=/path/to/compan
 |---|---|---|
 | Connect this project to CloudBeat | `/cloudbeat` | Checks the CloudBeat Kit (already set up in this template), creates the CloudBeat project (type `CucumberJs`), and delivers the code by Git integration or upload. Asks before creating anything. |
 | Upload the latest code | `/cloudbeat-sync` | Git sync, or packs and uploads the folder (`.gitignore` is honored; `node_modules`, `.env*`, `.claude/` are never uploaded). |
-| Run the smoke suite on CloudBeat | `/cb-run run suite "Smoke" on CloudBeat` | Starts the suite, waits, saves a JUnit report to `test-results/cloudbeat/`, summarises failures and maps them to `features/`. |
-| What failed in run 12345? | `/cb-run what failed in run 12345?` | Fetches the result of that run and explains the failures. |
+| Run the smoke suite on CloudBeat | `/cb-run-auto run suite "Smoke" on CloudBeat` | Starts the suite, waits, saves a JUnit report to `test-results/cloudbeat/`, summarises failures and maps them to `features/`. |
+| What failed in run 12345? | `/cb-run-auto what failed in run 12345?` | Fetches the result of that run and explains the failures. |
 
-In GitHub Copilot, Kiro and other agents, just ask in plain words — the `cloudbeat-setup` and `cb-run` skills
+In GitHub Copilot, Kiro and other agents, just ask in plain words — the `cloudbeat-setup` and `cb-run-auto` skills
 are listed in `AGENTS.md`. The project and delivery method are remembered in `.cloudbeat/setup.md` (no
 secrets; safe to commit).
 
@@ -279,7 +279,7 @@ in the URL of the result page in CloudBeat).
 │   ├── config.ts                 # BASE_URL, credentials
 │   └── world.ts                  # Browser per scenario, CloudBeat hooks, debug options
 ├── scripts/cloudbeat-set-url.mjs # Saves the CloudBeat URL for the CLI (custom / self-hosted CloudBeat)
-├── .claude/skills/               # Claude Code skills (cb-generate, cb-run-manual, cb-run and cloudbeat-setup,
+├── .claude/skills/               # Claude Code skills (cb-generate, cb-run-manual, cb-run-auto and cloudbeat-setup,
 │                                 #   installed by the CloudBeat CLI; playwright-cli)
 ├── .claude/commands/             # /cloudbeat, /cloudbeat-sync, /cloudbeat-kit (installed by the CloudBeat CLI)
 ├── .claude/settings.json         # Blocks agents from reading ~/.cloudbeat (API key)

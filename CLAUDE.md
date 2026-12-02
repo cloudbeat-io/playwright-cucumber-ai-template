@@ -8,7 +8,7 @@ specific to Claude Code. Ignore project context from parent directories that des
 ## Claude Code specifics
 
 - Skills in `.claude/skills/` are available as slash commands: `/cb-generate`, `/cb-run-manual`,
-  `/cb-run` and `/playwright-cli`. CloudBeat's own commands are `/cloudbeat` (setup wizard),
+  `/cb-run-auto` and `/playwright-cli`. CloudBeat's own commands are `/cloudbeat` (setup wizard),
   `/cloudbeat-sync` (upload/sync the code) and `/cloudbeat-kit` (kit options). Use them for the matching
   tasks in the "Agent skills" table above.
 - Before any CloudBeat command, including inside `/cloudbeat`, `/cloudbeat-sync` and `/cloudbeat-kit`, use
