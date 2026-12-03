@@ -13,3 +13,5 @@ recordings/
 test-results/
 .DS_Store
 *.zip
+# CloudBeat Cucumber formatter output (written on CloudBeat agents)
+.CB_TEST_RESULTS.json

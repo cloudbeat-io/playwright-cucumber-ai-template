@@ -42,6 +42,38 @@ An agent that records a new flow, fixes a broken locator or runs a manual test c
 intent, reuse existing steps, and change only the code that has to change. The conventions it
 follows are written down in [`AGENTS.md`](AGENTS.md).
 
+## Best practices it shows
+
+Use it as a reference even if you don't use an AI agent. Each practice is in the code, and the rules are written
+down in [`AGENTS.md`](AGENTS.md) so people and agents keep following them.
+
+**Playwright + Cucumber**
+
+| Practice | Where |
+|---|---|
+| Intent in Gherkin, mechanics in code: features say *what*, thin steps glue, page objects say *how* | `features/`, `steps/`, `pages/` |
+| One page object per page; every locator and method has a short description of what it is on the page; navigation methods return the next page | `pages/*Page.ts`, shared parts in `pages/components/` |
+| No raw locators and no browser handling in steps; no `expect` in page objects | `steps/*.steps.ts` |
+| User-facing locators (`getByRole`, `getByLabel`, `getByText`), the app's test attribute as fallback | `pages/` |
+| No fixed sleeps and no `networkidle`: auto-waiting and web-first `expect` | `pages/`, `steps/` |
+| Reusable, parameterised steps; `Scenario Outline` + `Examples` for data | `features/saucedemo/*.feature` |
+| A fresh browser context per scenario; values passed between steps on the World | `support/world.ts` (`this.remembered`) |
+| Fail fast: actions give up after 10 s, steps after 30 s | `support/world.ts` |
+| Environment and secrets from environment variables, never hardcoded | `support/config.ts` (`BASE_URL`, `APP_PASSWORD`) |
+| Debugging without code changes: headed by default, `HEADLESS`, `SLOWMO`, `KEEP_OPEN`, `PWDEBUG` | `support/world.ts`, [Debugging](#debugging) |
+
+**CloudBeat integration**
+
+| Practice | Where |
+|---|---|
+| One switch: the CloudBeat agent sets `CB_AGENT=true`; everything CloudBeat-specific depends on it, so the same code runs locally | `support/world.ts`, `cucumber.js` |
+| Results through the `@cloudbeat/cucumber` formatter, the only one writing to the console on the agent (the readable log goes to `reports/cucumber-pretty.txt`) | `cucumber.js` |
+| The remote browser CloudBeat provides (`PW_TEST_CONNECT_WS_ENDPOINT`), a local browser otherwise | `support/world.ts` |
+| Evidence on failure: a screenshot of every failed step, a trace and a video (every tab) of every failed scenario | `support/world.ts` |
+| No `paths` or `tags` in the config: CloudBeat chooses what to run | `cucumber.js` |
+| A scenario tagged `@xray=<KEY>` reports its result to that Xray test | `AGENTS.md` › Connecting to Xray |
+| Passwords and other secrets as CloudBeat environment variables, not in the repository | `support/config.ts` |
+
 ## What you get
 
 - **Gherkin features + page objects + thin step definitions**, with documented conventions
@@ -215,7 +247,7 @@ CLI output (snapshots, logs) goes to `.playwright-cli/` (gitignored — it may c
 ## Running on CloudBeat
 
 The suite runs on CloudBeat as a CucumberJs project as-is. When the CloudBeat agent runs it
-(`CB_AGENT` is set), `support/world.ts`:
+(`CB_AGENT=true`), `support/world.ts`:
 
 - connects to the remote browser provided by CloudBeat (`PW_TEST_CONNECT_WS_ENDPOINT`),
 - reports results through the `@cloudbeat/cucumber` formatter,

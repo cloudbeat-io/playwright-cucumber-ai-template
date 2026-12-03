@@ -31,7 +31,7 @@ BASE_URL=https://staging.example.com npm test   # another environment
 - `support/config.ts` — `baseUrl` and credentials, overridable by env vars (`BASE_URL`, `APP_PASSWORD`).
   Never hardcode hosts or secrets elsewhere.
 - `support/world.ts` — launches the browser per scenario, CloudBeat hooks (video/trace/screenshots when
-  `CB_AGENT` is set). Don't launch browsers from step files. `this.remembered` passes values between steps.
+  `CB_AGENT=true`). Don't launch browsers from step files. `this.remembered` passes values between steps.
 - `cucumber.js` — runner config. Do not hardcode `paths`/`tags` there (breaks CloudBeat runs).
 
 ## Page objects (mandatory)

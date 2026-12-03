@@ -15,6 +15,9 @@ import * as path from 'path';
 
 setDefaultTimeout(30 * 1000);
 
+// Running on a CloudBeat agent (the agent sets CB_AGENT=true; a local shell may have CB_AGENT=false).
+const onAgent = process.env.CB_AGENT === 'true';
+
 const tracesDir = 'reports/traces';
 const videosDir = 'reports/videos';
 
@@ -54,7 +57,7 @@ Before(async function (this: CbWorld, { pickle }) {
     // where browsers are provided by a remote Playwright server.
     // Therefore we connect to the remote server when the variables are present, and fall back to a
     // local launch for regular usage.
-    this.browser = process.env.PW_TEST_CONNECT_WS_ENDPOINT && process.env.CB_AGENT
+    this.browser = process.env.PW_TEST_CONNECT_WS_ENDPOINT && onAgent
         ? await chromium.connect(process.env.PW_TEST_CONNECT_WS_ENDPOINT)
         : await chromium.launch({
             // Headed by default so you can watch; HEADLESS=1 for CI or background runs.
@@ -63,10 +66,13 @@ Before(async function (this: CbWorld, { pickle }) {
             slowMo: Number(process.env.SLOWMO) || 0,
         });
     this.context = await this.browser.newContext({
-        recordVideo: process.env.CB_AGENT ? { dir: videosDir } : undefined,
+        recordVideo: onAgent ? { dir: videosDir } : undefined,
     });
+    // Actions and waits give up after 10 s: a missing element fails the scenario quickly instead of
+    // holding the run for the 30 s step timeout.
+    this.context.setDefaultTimeout(10 * 1000);
 
-    if (process.env.CB_AGENT) {
+    if (onAgent) {
         await this.context.tracing.start({ screenshots: true, snapshots: true });
 
         const rawPage = await this.context.newPage();
@@ -78,7 +84,7 @@ Before(async function (this: CbWorld, { pickle }) {
 });
 
 AfterStep(async function (this: CbWorld, { result }) {
-    if (process.env.CB_AGENT && result && result.status !== Status.PASSED) {
+    if (onAgent && result && result.status !== Status.PASSED) {
         try {
             const image = await this.page?.screenshot();
             if (image) {
@@ -97,7 +103,7 @@ After(async function (this: CbWorld, { result }) {
     // since recordVideo produces one video per page, not just for this.page
     const pages = this.context?.pages() ?? [];
 
-    if (process.env.CB_AGENT && result && result.status !== Status.PASSED) {
+    if (onAgent && result && result.status !== Status.PASSED) {
         try {
             const timePart = this.startTime?.toISOString().split('.')[0].replaceAll(':', '_');
             const tracePath = path.resolve(tracesDir, `${this.testName}-${timePart}-trace.zip`);
@@ -125,7 +131,7 @@ After(async function (this: CbWorld, { result }) {
     }
 
     // Attach videos - this should be done after the page/context is closed so each video is properly finalized
-    if (process.env.CB_AGENT && result && result.status !== Status.PASSED) {
+    if (onAgent && result && result.status !== Status.PASSED) {
         for (const [index, page] of pages.entries()) {
             const video = page.video();
             if (!video) {
