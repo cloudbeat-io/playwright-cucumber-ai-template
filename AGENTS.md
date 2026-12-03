@@ -9,6 +9,12 @@ This repo is a CucumberJS + Playwright (TypeScript) UI test suite template. The 
 Brewline Coffee demo shop (https://brewline.cloudbeat.io; any email with the password `demo-pass`). It runs
 locally and on CloudBeat.
 
+The template is also CloudBeat's reference for Playwright + Cucumber best practices and for integrating such a
+suite with CloudBeat (README › "Best practices it shows"). The rules in "Layout", "Page objects" and
+"Conventions" are those practices, and `support/world.ts` and `cucumber.js` are the integration: keep them when
+adapting the template to another application, follow them in every workflow below, and don't trade them for a
+shortcut.
+
 ## What the agent can do in this project
 
 Besides writing and fixing code by the rules below, the agent runs CloudBeat's testing workflows. Each one is a
