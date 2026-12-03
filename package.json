@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "test": "cucumber-js",
-    "test:saucedemo": "cucumber-js features/saucedemo",
+    "test:brewline": "cucumber-js features/brewline",
     "test:smoke": "cucumber-js --tags @smoke",
     "typecheck": "tsc --noEmit",
     "record": "mkdir -p recordings && playwright codegen --target javascript --output recordings/codegen.js",

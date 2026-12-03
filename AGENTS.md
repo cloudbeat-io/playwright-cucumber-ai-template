@@ -6,18 +6,19 @@ directly and through `.github/copilot-instructions.md`, and other agents (Codex,
 read it directly. Ignore project context from parent directories that describes other projects.
 
 This repo is a CucumberJS + Playwright (TypeScript) UI test suite template. The sample tests target the
-Swag Labs demo shop (https://www.saucedemo.com). It runs locally and on CloudBeat.
+Brewline Coffee demo shop (https://brewline.cloudbeat.io; any email with the password `demo-pass`). It runs
+locally and on CloudBeat.
 
 ## Commands
 
 ```bash
 npm test                                   # all features
-npm run test:saucedemo                     # features/saucedemo only
+npm run test:brewline                      # features/brewline only
 npm run test:smoke                         # @smoke scenarios only
-npx cucumber-js features/saucedemo/checkout.feature --name "Buy one product"   # one scenario
+npx cucumber-js features/brewline/checkout.feature --name "^Place an order$"   # one scenario
 npx tsc --noEmit                           # type-check
 HEADLESS=1 npm test                        # no visible browser
-SLOWMO=1000 KEEP_OPEN=1 npm run test:saucedemo  # debug (see README)
+SLOWMO=1000 KEEP_OPEN=1 npm run test:brewline  # debug (see README)
 BASE_URL=https://staging.example.com npm test   # another environment
 ```
 
@@ -28,8 +29,10 @@ BASE_URL=https://staging.example.com npm test   # another environment
   page objects from `this.page`, call them, assert.
 - `pages/<PageName>Page.ts` — one page object class per page (`pages/components/` for parts
   shared across pages). All locators live here.
-- `support/config.ts` — `baseUrl` and credentials, overridable by env vars (`BASE_URL`, `APP_PASSWORD`).
-  Never hardcode hosts or secrets elsewhere.
+- `support/config.ts` — `baseUrl`, credentials and test data, overridable by env vars (`BASE_URL`, `APP_USER`,
+  `APP_PASSWORD`). Never hardcode hosts or secrets elsewhere.
+- `support/navigation.ts` — `openPath()`: every page object's `open()` navigates through it, so an HTTP error
+  (e.g. 503 during an outage) fails the scenario as "The application answered HTTP 503 …".
 - `support/world.ts` — launches the browser per scenario, CloudBeat hooks (video/trace/screenshots when
   `CB_AGENT=true`). Don't launch browsers from step files. `this.remembered` passes values between steps.
 - `cucumber.js` — runner config. Do not hardcode `paths`/`tags` there (breaks CloudBeat runs).
@@ -58,7 +61,7 @@ BASE_URL=https://staging.example.com npm test   # another environment
 - Reuse existing step text before adding a new step; parameterise values with `{string}`/`{int}`/`{float}`.
 - `expect` comes from `playwright/test`.
 - Locators: prefer `getByRole`/`getByLabel`/`getByText`; fall back to the app's test attribute
-  (`[data-test="..."]` on saucedemo) or `[id="..."]`. Copy UI text exactly.
+  (e.g. `[data-test="..."]`) or `[id="..."]` (Brewline has ids, no test attribute). Copy UI text exactly.
 - No fixed sleeps (`waitForTimeout`) and no `networkidle`; rely on auto-wait and `expect`.
 - Every scenario ends with at least one real assertion.
 - Output is always a `.feature` + page objects + step definitions — never a Playwright Test `.spec.ts`.

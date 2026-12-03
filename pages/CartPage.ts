@@ -1,50 +1,56 @@
 import { Locator, Page } from 'playwright';
+import { openPath } from '../support/navigation';
+import { CheckoutPage } from './CheckoutPage';
 import { HeaderComponent } from './components/HeaderComponent';
-import { CheckoutInformationPage } from './CheckoutInformationPage';
-import { InventoryPage } from './InventoryPage';
+import { ShopPage } from './ShopPage';
 
 /**
- * "Your Cart" page (/cart.html): list of cart items (QTY, name, description, price, "Remove" button) and
- * "Continue Shopping" / "Checkout" buttons at the bottom.
+ * "Your Cart": a table with one row per roast ("Velvet Dusk × 2" and its price) and a "Total" row, then
+ * "Checkout" and "Keep Shopping"; an empty cart shows "Your cart is empty." and a "Shop Coffee" button instead.
  */
 export class CartPage {
+    static readonly path = '/cart';
+
     readonly header: HeaderComponent;
-    /** Item rows in the cart list. */
-    readonly items: Locator;
-    /** Item names in the cart list, e.g. "Sauce Labs Backpack". */
-    readonly itemNames: Locator;
-    /** "Continue Shopping" button at the bottom left; returns to the Products page. */
-    readonly continueShoppingButton: Locator;
-    /** Green "Checkout" button at the bottom right; opens "Checkout: Your Information". */
+    /** One row per roast in the cart: "<roast> × <bags>" and the line price. */
+    readonly lines: Locator;
+    /** Cart total in the "Total" row, e.g. "$36". */
+    readonly total: Locator;
+    /** "Checkout" button under the table; goes to checkout, or to sign in first when signed out. */
     readonly checkoutButton: Locator;
+    /** "Keep Shopping" button next to Checkout; goes back to the shop. */
+    readonly keepShoppingButton: Locator;
+    /** "Your cart is empty." message, shown instead of the table. */
+    readonly emptyMessage: Locator;
 
     constructor(private readonly page: Page) {
         this.header = new HeaderComponent(page);
-        this.items = page.locator('[data-test="inventory-item"]');
-        this.itemNames = page.locator('[data-test="inventory-item-name"]');
-        this.continueShoppingButton = page.getByRole('button', { name: 'Continue Shopping' });
-        this.checkoutButton = page.getByRole('button', { name: 'Checkout' });
+        this.lines = page.getByRole('main').getByRole('row').filter({ hasNotText: 'Total' });
+        this.total = page.locator('[id="cart-total"]');
+        this.checkoutButton = page.getByRole('link', { name: 'Checkout' });
+        this.keepShoppingButton = page.getByRole('link', { name: 'Keep Shopping' });
+        this.emptyMessage = page.getByText('Your cart is empty.');
     }
 
-    /** Clicks "Remove" on the cart row of the given item; the row disappears. */
-    async removeItem(name: string) {
-        await this.items.filter({ hasText: name }).getByRole('button', { name: 'Remove' }).click();
+    /** Navigates to the cart. */
+    async open() {
+        await openPath(this.page, CartPage.path);
     }
 
-    /** Clicks "Continue Shopping"; navigates back to the Products page. */
-    async continueShopping(): Promise<InventoryPage> {
-        await this.continueShoppingButton.click();
-        return new InventoryPage(this.page);
-    }
-
-    /** Clicks "Checkout"; navigates to the "Checkout: Your Information" form. */
-    async checkout(): Promise<CheckoutInformationPage> {
+    /** Clicks "Checkout"; navigates to checkout when signed in (otherwise the shop asks to sign in first). */
+    async checkout(): Promise<CheckoutPage> {
         await this.checkoutButton.click();
-        return new CheckoutInformationPage(this.page);
+        return new CheckoutPage(this.page);
     }
 
-    /** Names of the items in the cart, in list order. */
-    async getItemNames(): Promise<string[]> {
-        return this.itemNames.allInnerTexts();
+    /** Clicks "Keep Shopping"; navigates to the shop. */
+    async keepShopping(): Promise<ShopPage> {
+        await this.keepShoppingButton.click();
+        return new ShopPage(this.page);
+    }
+
+    /** Lines of the cart as text, e.g. ["Velvet Dusk × 2 $36"]. */
+    async getLines(): Promise<string[]> {
+        return (await this.lines.allInnerTexts()).map(l => l.replace(/\s+/g, ' ').trim());
     }
 }
