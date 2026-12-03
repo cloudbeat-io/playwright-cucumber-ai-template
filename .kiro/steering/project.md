@@ -5,13 +5,15 @@ inclusion: always
 # Project rules
 
 The project rules are shared by all AI agents and live in `AGENTS.md` in the repo root. Follow them for
-layout, page object rules, conventions, and how to record scenarios or run manual test cases:
+layout, page object rules, conventions, and the testing workflows the agent runs:
 
 #[[file:AGENTS.md]]
 
-Kiro skills are in `.kiro/skills/` (`cb-generate`, `cb-run-manual`, `cb-run-auto`, `playwright-cli`,
-`cloudbeat-setup`). The `cb-*` and CloudBeat skills are installed by `npx cloudbeat-cli init` (see "Where the
-skills come from" in `AGENTS.md`); don't edit them by hand.
+Kiro skills are in `.kiro/skills/`: `cb-design`, `cb-run-manual`, `cb-generate`, `cb-run-auto`,
+`cloudbeat-setup` (CloudBeat wizard and fixing broken tests) and `playwright-cli` — see "What the agent can do in
+this project" in `AGENTS.md` and use them whenever a request matches. The `cb-*` skills and the CloudBeat wizard
+are installed from the CloudBeat CLI by `npm install` and gitignored; if they are missing, run
+`npm run setup:agents`. Don't edit them.
 
 When any instructions tell the user to type `! <command>` (a Claude Code feature), ask them to run
 `<command>` in their own terminal instead.

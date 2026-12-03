@@ -9,6 +9,47 @@ This repo is a CucumberJS + Playwright (TypeScript) UI test suite template. The 
 Brewline Coffee demo shop (https://brewline.cloudbeat.io; any email with the password `demo-pass`). It runs
 locally and on CloudBeat.
 
+## What the agent can do in this project
+
+Besides writing and fixing code by the rules below, the agent runs CloudBeat's testing workflows. Each one is a
+skill: when a request matches a row, follow that skill's `SKILL.md` (paths under "Where the skills are"), even if
+your tool has no skill support — read the file and follow it as instructions. Don't improvise these workflows.
+
+| The user asks to… | Skill | What happens | Result |
+|---|---|---|---|
+| **design test cases** from a Jira story, requirement or acceptance criteria | `cb-design` | Lists the story's rules, maps what its Xray tests and this project's scenarios already cover, asks about gaps in one round, optionally checks the drafts in the app, then creates only the missing test cases (after a dry run and the user's approval) | Manual Xray tests linked to the story; existing scenarios linked to them |
+| **run a manual test case** — an Xray test, a Jira issue, a file (txt, md, docx, pdf, xlsx/csv) or pasted steps | `cb-run-manual` | Walks the steps one by one in a visible browser, asks for missing test data or help finding an element, shows progress after every step. Writes no test code | `report.md`, `report.html`, `junit.xml` with screenshots in `test-results/<run>/` |
+| **automate a test** — an Xray test case, a manual test case, a codegen recording, a playwright-cli session or a flow described in chat | `cb-generate` | First checks whether a scenario here already covers it (then links or extends it instead of adding a near-duplicate), walks the flow in the browser, writes the code by the rules below, then runs it | A `.feature` scenario + page objects + step definitions, tagged `@xray=<KEY>` when it comes from Xray |
+| **run the automated tests** locally or on CloudBeat, by name or by Xray key; or asks about a CloudBeat run, its results or failures | `cb-run-auto` | Runs `cucumber-js` locally, or starts the suite/test on CloudBeat and waits; explains failures and maps them to `features/` | Pass/fail summary; JUnit report in `test-results/cloudbeat/` |
+| **fix a test CloudBeat flagged** as broken or flaky (Test Health) | `/cloudbeat-fix` | Downloads the failure context from CloudBeat, fixes the test (never the application), verifies it locally | A fixed test, back in the suite runs |
+| **connect the project to CloudBeat**, upload or sync the code, change kit options | `cloudbeat-setup` (`/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit`) | Checks the CloudBeat Kit, creates the CloudBeat project, delivers the code by Git integration or upload; asks before creating anything | A CloudBeat project that runs this suite |
+
+Together they close the loop between Jira/Xray and the code: a story becomes Xray test cases (`cb-design`); a
+tester runs one with the agent (`cb-run-manual`); the agent automates it (`cb-generate`); CloudBeat runs the
+scenarios and reports each result to its Xray test through the `@xray=<KEY>` tag; a failure becomes a Jira bug and
+an Xray defect from CloudBeat's result page; and a test Test Health flags as broken comes back here
+(`/cloudbeat-fix`). Xray and Jira are reached **through CloudBeat** — see "Connecting to Xray".
+
+### Where the skills are
+
+| Agent | Skills | Commands |
+|---|---|---|
+| Claude Code | `.claude/skills/<skill>/SKILL.md` | `/cb-design`, `/cb-generate`, `/cb-run-manual`, `/cb-run-auto`, `/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit`, `/cloudbeat-fix` (`.claude/commands/`) |
+| GitHub Copilot | `.github/skills/<skill>/SKILL.md` | `/cb-design`, … ; for the CloudBeat wizard and `/cloudbeat-fix` follow `.github/skills/cloudbeat-setup/SKILL.md`, which points to the files in `.claude/` |
+| Kiro and other agents | `.kiro/skills/<skill>/SKILL.md` (tool-neutral wording) | For the CloudBeat wizard and `/cloudbeat-fix` follow `.kiro/skills/cloudbeat-setup/SKILL.md`, which points to the files in `.claude/` |
+
+**The CloudBeat skills are installed, not committed.** `npm install` installs `cb-design`, `cb-generate`,
+`cb-run-manual`, `cb-run-auto`, the `cloudbeat-setup` wizard and the `/cloudbeat*` commands from the CloudBeat
+CLI in `node_modules` (`scripts/install-agent-skills.mjs` runs `npx cloudbeat-cli init --agent
+claude,copilot,kiro`), so they always match the CLI version in `package.json` and nothing is downloaded — it
+works on closed networks too. They are gitignored; don't edit them, because project-specific rules belong in
+this file, which every skill reads first. If a skill folder is missing (e.g. dependencies were installed with
+`--ignore-scripts`), run `npm run setup:agents`, then read the new `SKILL.md` and follow it; slash commands
+appear in the next agent session. If it says the CLI is too old, update `@cloudbeat/cli`. `npm run setup:agents
+-- --force` restores files that were changed locally. `playwright-cli` (used by the skills to drive the
+browser) comes from `@playwright/cli` and is committed. The Copilot and Kiro `cloudbeat-setup` skills are this
+template's own: they only point to the wizard files in `.claude/`.
+
 ## Commands
 
 ```bash
@@ -17,6 +58,7 @@ npm run test:brewline                      # features/brewline only
 npm run test:smoke                         # @smoke scenarios only
 npx cucumber-js features/brewline/checkout.feature --name "^Place an order$"   # one scenario
 npx tsc --noEmit                           # type-check
+npm run setup:agents                       # (re)install the CloudBeat agent skills from the CLI
 HEADLESS=1 npm test                        # no visible browser
 SLOWMO=1000 KEEP_OPEN=1 npm run test:brewline  # debug (see README)
 BASE_URL=https://staging.example.com npm test   # another environment
@@ -66,21 +108,9 @@ BASE_URL=https://staging.example.com npm test   # another environment
 - Every scenario ends with at least one real assertion.
 - Output is always a `.feature` + page objects + step definitions — never a Playwright Test `.spec.ts`.
 
-## Agent skills (workflows)
+## Tools the workflows use
 
-The workflows below are written as skills. Follow the matching `SKILL.md` whenever the task fits, even if
-your tool has no skill support — read the file and follow it as instructions.
-
-| Task | Skill | Claude Code | GitHub Copilot | Kiro and other agents (tool-neutral wording) |
-|---|---|---|---|---|
-| Design manual test cases from a Jira story or acceptance criteria, and create them in Xray linked to the story | `cb-design` | `.claude/skills/cb-design/SKILL.md` | `.github/skills/cb-design/SKILL.md` | `.kiro/skills/cb-design/SKILL.md` |
-| Generate an automated test scenario (from codegen output, a playwright-cli session, a described flow, or an Xray test case) | `cb-generate` | `.claude/skills/cb-generate/SKILL.md` | `.github/skills/cb-generate/SKILL.md` | `.kiro/skills/cb-generate/SKILL.md` |
-| Run a manual test case (Xray, file, Jira or pasted text) in a browser and produce a report | `cb-run-manual` | `.claude/skills/cb-run-manual/SKILL.md` | `.github/skills/cb-run-manual/SKILL.md` | `.kiro/skills/cb-run-manual/SKILL.md` |
-| Drive a browser from the terminal (used by both skills above) | `playwright-cli` | `.claude/skills/playwright-cli/SKILL.md` | `.github/skills/playwright-cli/SKILL.md` | `.kiro/skills/playwright-cli/SKILL.md` |
-| Connect the project to CloudBeat (kit, project, first upload), upload/sync the latest code, change kit options | `cloudbeat-setup` | `/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit` (`.claude/commands/`) and `.claude/skills/cloudbeat-setup/` | `.github/skills/cloudbeat-setup/SKILL.md` (points to the same files) | `.kiro/skills/cloudbeat-setup/SKILL.md` (points to the same files) |
-| Run the automated tests locally or on CloudBeat; status, results and failures of a CloudBeat run | `cb-run-auto` | `.claude/skills/cb-run-auto/SKILL.md` | `.github/skills/cb-run-auto/SKILL.md` | `.kiro/skills/cb-run-auto/SKILL.md` |
-
-Tools used by these workflows (both devDependencies):
+Both are devDependencies:
 
 - **Playwright codegen** (`npm run record -- <url>`) — the user clicks through a flow in a browser
   window; actions are saved to `recordings/codegen.js` (gitignored).
@@ -160,14 +190,6 @@ on this machine and no MCP server. **Never ask the user for Xray or Jira credent
    Execution to a Test Plan, `@xray:exec=<KEY>` reports into an existing Test Execution; put them on the
    `Feature:` line. Execution keys usually change every cycle, so they are better set as the run variable
    `XRAY-EXEC` than written into the feature.
-
-**Where the skills come from:** the `cb-*` skills (`cb-design`, `cb-generate`, `cb-run-manual`, `cb-run-auto`), the
-`cloudbeat-setup` skill and the `/cloudbeat*` commands belong to CloudBeat. They are installed and updated by
-`npx cloudbeat-cli init --agent claude,copilot,kiro` (add `--force` to replace locally modified files), one
-source for all three agents: the Copilot and Kiro copies only leave out the `allowed-tools` line. Don't edit them
-by hand; project-specific rules belong in this file, which every skill's "study the project first" step reads.
-The Copilot and Kiro `cloudbeat-setup` skills only point to the wizard files in `.claude/`. `playwright-cli`
-comes from `@playwright/cli` (`npx playwright-cli install --skills`).
 
 ## License
 
