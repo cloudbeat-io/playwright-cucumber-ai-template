@@ -11,7 +11,7 @@ A ready-to-use boilerplate for BDD UI test automation with
 TypeScript, set up for AI coding agents ([Claude Code](https://claude.com/claude-code),
 [GitHub Copilot](https://github.com/features/copilot), [Kiro](https://kiro.dev) and others that read `AGENTS.md`) and for running on [CloudBeat](https://cloudbeat.io).
 
-The sample suite tests [Brewline Coffee](https://brewline.demo.cloudbeat.io), CloudBeat's demo coffee shop —
+The sample suite tests [Brewline Coffee](https://brewline.cloudbeat.io), CloudBeat's demo coffee shop —
 browsing the roasts, the cart, signing in and checkout, including the error cases — so you can see every piece
 working before pointing it at your own application. Sign in there with any email and the password `demo-pass`;
 no payment is taken.
@@ -129,7 +129,7 @@ executes. An HTML report is written to `reports/cucumber-report.html` after each
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `BASE_URL` | `https://brewline.demo.cloudbeat.io` | Root URL of the application under test |
+| `BASE_URL` | `https://brewline.cloudbeat.io` | Root URL of the application under test |
 | `APP_USER` | `jane@example.test` | Email for the `I am signed in` step |
 | `APP_PASSWORD` | `demo-pass` | Password for the `I am signed in` step |
 | `HEADLESS` | off | `1` hides the browser |
@@ -188,7 +188,7 @@ them as `/cb-generate`, `/cb-run-manual`, … or just describe the task.
 **Option A — record your own clicks (Playwright codegen)**
 
 ```bash
-npm run record -- https://brewline.demo.cloudbeat.io
+npm run record -- https://brewline.cloudbeat.io
 ```
 
 A browser and the Playwright Inspector open. Click through the flow; every action is written to
@@ -235,7 +235,7 @@ For Jira, either connect a Jira/Atlassian MCP server to your agent, or set `JIRA
 ### Using playwright-cli by hand
 
 ```bash
-npx playwright-cli -s=rec open https://brewline.demo.cloudbeat.io/login --headed
+npx playwright-cli -s=rec open https://brewline.cloudbeat.io/login --headed
 npx playwright-cli -s=rec snapshot           # element refs (e.g. e11)
 npx playwright-cli -s=rec fill e11 "jane@example.test"   # prints the equivalent Playwright code
 npx playwright-cli -s=rec recording-start    # ...interact... then:

@@ -6,7 +6,7 @@ directly and through `.github/copilot-instructions.md`, and other agents (Codex,
 read it directly. Ignore project context from parent directories that describes other projects.
 
 This repo is a CucumberJS + Playwright (TypeScript) UI test suite template. The sample tests target the
-Brewline Coffee demo shop (https://brewline.demo.cloudbeat.io; any email with the password `demo-pass`). It runs
+Brewline Coffee demo shop (https://brewline.cloudbeat.io; any email with the password `demo-pass`). It runs
 locally and on CloudBeat.
 
 ## Commands
