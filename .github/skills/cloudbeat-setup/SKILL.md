@@ -15,7 +15,7 @@ here, so they stay current when the CLI updates them.
 | Full setup: kit, CloudBeat project, first code delivery (or continue an unfinished setup) | `.claude/commands/cloudbeat.md` |
 | Upload / synchronize the latest code to an existing CloudBeat project | `.claude/commands/cloudbeat-sync.md` |
 | Install the CloudBeat Kit or change its options | `.claude/commands/cloudbeat-kit.md` |
-| Fix a test CloudBeat Test Health flagged as broken, regressed or flaky | `.claude/commands/cloudbeat-fix.md` |
+| Fix a broken/flaky test from CloudBeat | `.claude/commands/cloudbeat-fix.md` |
 
 Each of these reads `.claude/skills/cloudbeat-setup/SKILL.md` (ground rules, phases) and the files next to
 it. Read them from there and follow them exactly, with these adjustments:

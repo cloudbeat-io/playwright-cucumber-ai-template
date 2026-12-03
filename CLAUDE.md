@@ -12,7 +12,7 @@ specific to Claude Code. Ignore project context from parent directories that des
   - `/cb-run-manual` — run a manual test case with the user in a visible browser and write a report;
   - `/cb-generate` — automate an Xray test case, a manual test case, a recording or a described flow;
   - `/cb-run-auto` — run the automated tests locally or on CloudBeat, explain runs and failures;
-  - `/cloudbeat-fix` — fix a test CloudBeat Test Health flagged as broken or flaky;
+  - `/cloudbeat-fix` — fix a broken/flaky test from CloudBeat;
   - `/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit` — connect the project to CloudBeat, upload the code,
     change kit options;
   - `/playwright-cli` — drive a browser from the terminal (used by the skills above).

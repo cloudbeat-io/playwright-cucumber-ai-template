@@ -21,13 +21,13 @@ your tool has no skill support — read the file and follow it as instructions. 
 | **run a manual test case** — an Xray test, a Jira issue, a file (txt, md, docx, pdf, xlsx/csv) or pasted steps | `cb-run-manual` | Walks the steps one by one in a visible browser, asks for missing test data or help finding an element, shows progress after every step. Writes no test code | `report.md`, `report.html`, `junit.xml` with screenshots in `test-results/<run>/` |
 | **automate a test** — an Xray test case, a manual test case, a codegen recording, a playwright-cli session or a flow described in chat | `cb-generate` | First checks whether a scenario here already covers it (then links or extends it instead of adding a near-duplicate), walks the flow in the browser, writes the code by the rules below, then runs it | A `.feature` scenario + page objects + step definitions, tagged `@xray=<KEY>` when it comes from Xray |
 | **run the automated tests** locally or on CloudBeat, by name or by Xray key; or asks about a CloudBeat run, its results or failures | `cb-run-auto` | Runs `cucumber-js` locally, or starts the suite/test on CloudBeat and waits; explains failures and maps them to `features/` | Pass/fail summary; JUnit report in `test-results/cloudbeat/` |
-| **fix a test CloudBeat flagged** as broken or flaky (Test Health) | `/cloudbeat-fix` | Downloads the failure context from CloudBeat, fixes the test (never the application), verifies it locally | A fixed test, back in the suite runs |
+| **fix a broken/flaky test from CloudBeat** | `/cloudbeat-fix` | Downloads the failure context from CloudBeat, fixes the test (never the application), verifies it locally | A fixed test, back in the suite runs |
 | **connect the project to CloudBeat**, upload or sync the code, change kit options | `cloudbeat-setup` (`/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit`) | Checks the CloudBeat Kit, creates the CloudBeat project, delivers the code by Git integration or upload; asks before creating anything | A CloudBeat project that runs this suite |
 
 Together they close the loop between Jira/Xray and the code: a story becomes Xray test cases (`cb-design`); a
 tester runs one with the agent (`cb-run-manual`); the agent automates it (`cb-generate`); CloudBeat runs the
 scenarios and reports each result to its Xray test through the `@xray=<KEY>` tag; a failure becomes a Jira bug and
-an Xray defect from CloudBeat's result page; and a test Test Health flags as broken comes back here
+an Xray defect from CloudBeat's result page; and a test that breaks or flakes in CloudBeat comes back here to be fixed
 (`/cloudbeat-fix`). Xray and Jira are reached **through CloudBeat** — see "Connecting to Xray".
 
 ### Where the skills are

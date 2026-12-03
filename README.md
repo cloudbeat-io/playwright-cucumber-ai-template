@@ -90,7 +90,7 @@ down in [`AGENTS.md`](AGENTS.md) so people and agents keep following them.
   CloudBeat; remote browser support.
 - **`/cloudbeat`** and **`/cb-run-auto`** — connect the project to CloudBeat and upload it straight from your
   agent, run tests locally or on CloudBeat, and ask about run results and failures.
-- **`/cloudbeat-fix`** — fixes a test that CloudBeat Test Health flagged as broken or flaky, from the failure
+- **`/cloudbeat-fix`** — fixes a broken/flaky test from CloudBeat, from the failure
   context CloudBeat collected.
 - The `cb-*` skills and the CloudBeat wizard come from the CloudBeat CLI: `npm install` installs them from the
   CLI version in `package.json` (nothing else is downloaded, so it works on closed networks), and
@@ -196,7 +196,7 @@ files you changed). Put your own rules in `AGENTS.md`, not in the skill files.
 | `playwright-cli` | Low-level browser control used by the skills above |
 | `cloudbeat-setup` | CloudBeat's own setup wizard (`/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit` in Claude Code): create the CloudBeat project, upload or Git-sync the code |
 | `cb-run-auto` | Runs the tests locally or on CloudBeat and answers questions about runs, results and failures |
-| `/cloudbeat-fix` | Fixes a test that CloudBeat Test Health flagged as broken or flaky (a Claude Code command; other agents follow `.claude/commands/cloudbeat-fix.md`) |
+| `/cloudbeat-fix` | Fixes a broken/flaky test from CloudBeat (a Claude Code command; other agents follow `.claude/commands/cloudbeat-fix.md`) |
 
 ### Record a new scenario
 
