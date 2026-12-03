@@ -1,57 +1,52 @@
 import { Locator, Page } from 'playwright';
 import { CartPage } from '../CartPage';
-import { LoginPage } from '../LoginPage';
+import { SignInPage } from '../SignInPage';
 
 /**
- * Swag Labs header shown on every page after login: "Open Menu" (burger) button and side menu on the
- * left, cart icon with item-count badge on the right, and the page title below ("Products", "Your Cart", …).
+ * Brewline header on every page: "Brewline" logo on the left, navigation links (Shop, Subscriptions, …) in the
+ * middle; on the right "Sign in" (signed out) or "Hi, <name>" with a "Sign out" button (signed in), then the cart
+ * icon with the number of bags.
  */
 export class HeaderComponent {
-    /** Burger "Open Menu" button at the top left; opens the side menu. */
-    readonly menuButton: Locator;
-    /** "Logout" button in the side menu (visible only while the menu is open). */
-    readonly logoutButton: Locator;
-    /**
-     * Cart icon at the top right. Its accessible name reflects the content: "Cart, empty" or
-     * "Cart, 2 items".
-     */
-    readonly cartButton: Locator;
-    /** Red badge on the cart icon with the number of items; not rendered when the cart is empty. */
-    readonly cartBadge: Locator;
-    /** Page title under the header bar, e.g. "Products", "Your Cart", "Checkout: Overview". */
-    readonly title: Locator;
+    /** "Sign in" link at the top right; shown only while signed out. */
+    readonly signInLink: Locator;
+    /** "Hi, <name>" greeting at the top right, the part of the email before "@"; shown only while signed in. */
+    readonly greeting: Locator;
+    /** "Sign out" button next to the greeting; shown only while signed in. */
+    readonly signOutButton: Locator;
+    /** Cart icon at the top right (link named "Cart"); opens "Your Cart". */
+    readonly cartLink: Locator;
+    /** Number on the cart icon: bags in the cart, "0" when it is empty. */
+    readonly cartCount: Locator;
 
     constructor(private readonly page: Page) {
-        this.menuButton = page.getByRole('button', { name: 'Open Menu' });
-        this.logoutButton = page.getByRole('button', { name: 'Logout' });
-        this.cartButton = page.getByRole('button', { name: /^Cart,/ });
-        this.cartBadge = page.locator('[data-test="shopping-cart-badge"]');
-        this.title = page.locator('[data-test="title"]');
+        this.signInLink = page.getByRole('link', { name: 'Sign in' });
+        this.greeting = page.locator('[id="greeting"]');
+        this.signOutButton = page.getByRole('button', { name: 'Sign out' });
+        this.cartLink = page.getByRole('link', { name: 'Cart' });
+        this.cartCount = page.locator('[id="cart-count"]');
     }
 
-    /** Opens the side menu and clicks Logout; the app returns to the login page. */
-    async logout(): Promise<LoginPage> {
-        await this.menuButton.click();
-        await this.logoutButton.click();
-        return new LoginPage(this.page);
-    }
-
-    /** Clicks the cart icon; navigates to the "Your Cart" page. */
+    /** Clicks the cart icon; navigates to "Your Cart". */
     async openCart(): Promise<CartPage> {
-        await this.cartButton.click();
+        await this.cartLink.click();
         return new CartPage(this.page);
     }
 
-    /** Page title text, e.g. "Products". */
-    async getTitle(): Promise<string> {
-        return this.title.innerText();
+    /** Clicks "Sign in"; navigates to the sign-in page. */
+    async openSignIn(): Promise<SignInPage> {
+        await this.signInLink.click();
+        return new SignInPage(this.page);
     }
 
-    /** Number shown on the cart badge, or 0 when the badge is not shown (empty cart). */
+    /** Clicks "Sign out"; the shop returns to the home page, signed out (the cart is kept). */
+    async signOut() {
+        await this.signOutButton.click();
+        await this.signInLink.waitFor();
+    }
+
+    /** Number of bags shown on the cart icon. */
     async getCartCount(): Promise<number> {
-        if (!(await this.cartBadge.isVisible())) {
-            return 0;
-        }
-        return Number(await this.cartBadge.innerText());
+        return Number(await this.cartCount.innerText());
     }
 }

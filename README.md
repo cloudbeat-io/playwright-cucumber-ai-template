@@ -11,8 +11,10 @@ A ready-to-use boilerplate for BDD UI test automation with
 TypeScript, set up for AI coding agents ([Claude Code](https://claude.com/claude-code),
 [GitHub Copilot](https://github.com/features/copilot), [Kiro](https://kiro.dev) and others that read `AGENTS.md`) and for running on [CloudBeat](https://cloudbeat.io).
 
-The sample suite tests the [Swag Labs demo shop](https://www.saucedemo.com) — login, product catalog,
-cart and checkout — so you can see every piece working before pointing it at your own application.
+The sample suite tests [Brewline Coffee](https://brewline.demo.cloudbeat.io), CloudBeat's demo coffee shop —
+browsing the roasts, the cart, signing in and checkout, including the error cases — so you can see every piece
+working before pointing it at your own application. Sign in there with any email and the password `demo-pass`;
+no payment is taken.
 
 Created by the [CloudBeat](https://cloudbeat.io) team (CBNR Cloud Solutions LTD) and published for public use
 under the [Apache License 2.0](LICENSE) — use it, fork it, and adapt it to your own projects.
@@ -23,14 +25,12 @@ A test written only in code tells an agent *how* it clicks, but not *what* it is
 Here every test has two layers:
 
 ```gherkin
-Scenario: Buy one product
-  Given I add "Sauce Labs Backpack" to the cart
-  And I open the cart
-  Then the cart contains "Sauce Labs Backpack"
-  When I check out with first name "Jane", last name "Doe" and postal code "12345"
-  Then the item total is 29.99
-  When I finish the order
-  Then the order confirmation "Thank you for your order!" is shown
+Scenario: Place an order
+  Given I am signed in
+  And I add 2 bags of "cloud-forest" to the cart
+  When I check out with name "Jane Doe", address "1 Harbor Road, Portland" and the test card
+  Then the order is confirmed with an order number
+  And the cart badge shows 0
 ```
 
 - **The feature file** states the intent in plain language — the part people review and the agent
@@ -56,7 +56,8 @@ down in [`AGENTS.md`](AGENTS.md) so people and agents keep following them.
 | No raw locators and no browser handling in steps; no `expect` in page objects | `steps/*.steps.ts` |
 | User-facing locators (`getByRole`, `getByLabel`, `getByText`), the app's test attribute as fallback | `pages/` |
 | No fixed sleeps and no `networkidle`: auto-waiting and web-first `expect` | `pages/`, `steps/` |
-| Reusable, parameterised steps; `Scenario Outline` + `Examples` for data | `features/saucedemo/*.feature` |
+| Reusable, parameterised steps; `Scenario Outline` + `Examples` for data, including the error cases | `features/brewline/*.feature` |
+| Every page opened through one helper that checks the HTTP answer, so an outage fails as "The application answered HTTP 503", not as a confusing assertion | `support/navigation.ts` |
 | A fresh browser context per scenario; values passed between steps on the World | `support/world.ts` (`this.remembered`) |
 | Fail fast: actions give up after 10 s, steps after 30 s | `support/world.ts` |
 | Environment and secrets from environment variables, never hardcoded | `support/config.ts` (`BASE_URL`, `APP_PASSWORD`) |
@@ -109,7 +110,7 @@ Then open the folder in Claude Code, GitHub Copilot or Kiro and try `/cb-generat
 
 ```bash
 npm test                  # run the full suite
-npm run test:saucedemo    # run only features/saucedemo
+npm run test:brewline     # run only features/brewline
 npm run test:smoke        # run only @smoke scenarios
 HEADLESS=1 npm test       # without a visible browser (CI)
 ```
@@ -117,8 +118,8 @@ HEADLESS=1 npm test       # without a visible browser (CI)
 Run a single feature file or scenario directly:
 
 ```bash
-npx cucumber-js features/saucedemo/checkout.feature
-npx cucumber-js features/saucedemo/checkout.feature --name "Buy one product"
+npx cucumber-js features/brewline/checkout.feature
+npx cucumber-js features/brewline/checkout.feature --name "^Place an order$"
 ```
 
 Tests run in a headed Chromium window by default so you can watch the browser as the scenario
@@ -128,8 +129,9 @@ executes. An HTML report is written to `reports/cucumber-report.html` after each
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `BASE_URL` | `https://www.saucedemo.com` | Root URL of the application under test |
-| `APP_PASSWORD` | `secret_sauce` | Password for the `I am logged in as "<user>"` step |
+| `BASE_URL` | `https://brewline.demo.cloudbeat.io` | Root URL of the application under test |
+| `APP_USER` | `jane@example.test` | Email for the `I am signed in` step |
+| `APP_PASSWORD` | `demo-pass` | Password for the `I am signed in` step |
 | `HEADLESS` | off | `1` hides the browser |
 | `SLOWMO` | `0` | Delay in ms before every browser action |
 | `KEEP_OPEN` | off | `1` keeps the browser open after a failing scenario |
@@ -145,7 +147,7 @@ environment or in CloudBeat.
 navigation — so you can watch each step happen.
 
 ```bash
-SLOWMO=1000 npm run test:saucedemo
+SLOWMO=1000 npm run test:brewline
 ```
 
 ### Keep the browser open when a test fails — `KEEP_OPEN`
@@ -155,11 +157,11 @@ on screen after a **failing** scenario so you can inspect the page (passing scen
 normally). The test process will not exit while a window is open — close it or press `Ctrl+C`.
 
 ```bash
-SLOWMO=1000 KEEP_OPEN=1 npm run test:saucedemo
+SLOWMO=1000 KEEP_OPEN=1 npm run test:brewline
 ```
 
 > Tip: for a full step-by-step debugger, prefix any command with `PWDEBUG=1`
-> (e.g. `PWDEBUG=1 npx cucumber-js features/saucedemo/login.feature`). This opens the Playwright
+> (e.g. `PWDEBUG=1 npx cucumber-js features/brewline/sign-in.feature`). This opens the Playwright
 > Inspector, pauses before each action, and keeps the browser open.
 
 ## Working with an AI agent
@@ -186,7 +188,7 @@ them as `/cb-generate`, `/cb-run-manual`, … or just describe the task.
 **Option A — record your own clicks (Playwright codegen)**
 
 ```bash
-npm run record -- https://www.saucedemo.com
+npm run record -- https://brewline.demo.cloudbeat.io
 ```
 
 A browser and the Playwright Inspector open. Click through the flow; every action is written to
@@ -194,14 +196,14 @@ A browser and the Playwright Inspector open. Click through the flow; every actio
 too. Close the window when done, then ask the agent:
 
 ```
-/cb-generate convert recordings/codegen.js into a scenario in features/saucedemo/checkout.feature
+/cb-generate convert recordings/codegen.js into a scenario in features/brewline/checkout.feature
 ```
 
 **Option B — describe the flow in chat**
 
 ```
-/cb-generate Log in as standard_user, add the Sauce Labs Onesie to the cart, go to the cart,
-remove it, and check that the cart is empty. Open the browser headed so I can watch.
+/cb-generate Sign in, add a bag of Midnight Oil to the cart, open the cart, keep shopping, add a bag
+of Ember Decaf, and check that the cart total is $33. Open the browser headed so I can watch.
 ```
 
 The agent opens a browser session, performs the steps, harvests locators, writes the Gherkin, page
@@ -233,9 +235,9 @@ For Jira, either connect a Jira/Atlassian MCP server to your agent, or set `JIRA
 ### Using playwright-cli by hand
 
 ```bash
-npx playwright-cli -s=rec open https://www.saucedemo.com --headed
+npx playwright-cli -s=rec open https://brewline.demo.cloudbeat.io/login --headed
 npx playwright-cli -s=rec snapshot           # element refs (e.g. e11)
-npx playwright-cli -s=rec fill e11 "standard_user"   # prints the equivalent Playwright code
+npx playwright-cli -s=rec fill e11 "jane@example.test"   # prints the equivalent Playwright code
 npx playwright-cli -s=rec recording-start    # ...interact... then:
 npx playwright-cli -s=rec recording-stop     # prints all recorded actions
 npx playwright-cli -s=rec close
@@ -290,25 +292,28 @@ in the URL of the result page in CloudBeat).
 
 ```
 .
-├── features/saucedemo/           # Gherkin feature files
-│   ├── login.feature
-│   ├── inventory.feature
+├── features/brewline/            # Gherkin feature files
+│   ├── browse.feature
+│   ├── cart.feature
+│   ├── sign-in.feature
 │   └── checkout.feature
 ├── steps/                        # Thin step glue: page objects + assertions
-│   ├── login.steps.ts
-│   ├── inventory.steps.ts
+│   ├── browse.steps.ts
+│   ├── cart.steps.ts
+│   ├── sign-in.steps.ts
 │   └── checkout.steps.ts
 ├── pages/                        # One class per page; all locators live here
 │   ├── components/HeaderComponent.ts
-│   ├── components/FooterComponent.ts
-│   ├── LoginPage.ts
-│   ├── InventoryPage.ts
+│   ├── HomePage.ts
+│   ├── ShopPage.ts
+│   ├── ProductPage.ts
 │   ├── CartPage.ts
-│   ├── CheckoutInformationPage.ts
-│   ├── CheckoutOverviewPage.ts
-│   └── CheckoutCompletePage.ts
+│   ├── SignInPage.ts
+│   ├── CheckoutPage.ts
+│   └── OrderConfirmationPage.ts
 ├── support/
-│   ├── config.ts                 # BASE_URL, credentials
+│   ├── config.ts                 # BASE_URL, credentials, test data
+│   ├── navigation.ts             # Opens pages and checks the HTTP answer
 │   └── world.ts                  # Browser per scenario, CloudBeat hooks, debug options
 ├── scripts/cloudbeat-set-url.mjs # Saves the CloudBeat URL for the CLI (custom / self-hosted CloudBeat)
 ├── .claude/skills/               # Claude Code skills (cb-generate, cb-run-manual, cb-run-auto and cloudbeat-setup,
@@ -344,7 +349,7 @@ Generated, gitignored: `reports/` (Cucumber HTML report, CloudBeat attachments),
 ## Adapting the template to your application
 
 1. Set `BASE_URL` (or change the default in `support/config.ts`) to your application.
-2. Replace `features/saucedemo/`, the saucedemo page objects and step definitions with your own —
+2. Replace `features/brewline/`, the Brewline page objects and step definitions with your own —
    the fastest way is `/cb-generate` with a description of your first flow.
 3. Update `AGENTS.md` (intro, commands, locator fallback attribute) and the `package.json`
    name/scripts.
