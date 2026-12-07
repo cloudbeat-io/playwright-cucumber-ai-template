@@ -1,0 +1,30 @@
+# Prepares the GitHub Copilot cloud agent's environment before it starts working on this repository:
+# the dependencies, and the CloudBeat agent skills (.github/skills/cb-*), which are not committed. On CI, postinstall
+# skips the skills, so they are installed explicitly.
+name: Copilot setup steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  copilot-setup-steps:
+    # Playwright 1.57 (the version CloudBeat runs) has no browsers for ubuntu-latest, which is Ubuntu 26.04 now
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install the CloudBeat agent skills
+        run: npm run setup:agents
+      - name: Install the Playwright browser
+        run: npx playwright install --with-deps chromium

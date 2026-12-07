@@ -1,7 +1,7 @@
 {
   "name": "playwright-cucumber-ai-template",
   "version": "1.0.0",
-  "description": "CucumberJS + Playwright (TypeScript) UI test boilerplate with AI-agent skills for recording scenarios and running manual test cases, ready for CloudBeat",
+  "description": "CucumberJS + Playwright (TypeScript) UI test boilerplate with CloudBeat AI-agent workflows (test cases from stories, automation, manual runs, Xray), ready for CloudBeat",
   "private": true,
   "scripts": {
     "test": "cucumber-js",
@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "record": "mkdir -p recordings && playwright codegen --target javascript --output recordings/codegen.js",
     "pw-cli": "playwright-cli",
-    "cloudbeat:set-url": "node scripts/cloudbeat-set-url.mjs"
+    "cloudbeat:set-url": "node scripts/cloudbeat-set-url.mjs",
+    "setup:agents": "node scripts/install-agent-skills.mjs",
+    "postinstall": "node scripts/install-agent-skills.mjs"
   },
   "keywords": [
     "cucumber",
@@ -29,7 +31,7 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
-    "@cloudbeat/cli": "5.0.0",
+    "@cloudbeat/cli": "5.1.0",
     "@cucumber/cucumber": "^12.1.0",
     "@playwright/cli": "0.1.22",
     "@playwright/test": "1.57.0",

@@ -79,6 +79,8 @@ down in [`AGENTS.md`](AGENTS.md) so people and agents keep following them.
 
 - **Gherkin features + page objects + thin step definitions**, with documented conventions
   (`AGENTS.md`) that both humans and AI agents follow.
+- **`/cb-design`** — an agent skill that designs manual test cases from a Jira story or acceptance criteria,
+  checks them against the app in a browser, and creates them in Xray linked to the story.
 - **`/cb-generate`** — an agent skill that turns a recorded or described user flow, or an Xray test case,
   into a Cucumber scenario, page objects and step definitions, and runs it.
 - **`/cb-run-manual`** — an agent skill that runs a *manual* test case (from Xray, a file, Jira, or chat) in
@@ -88,8 +90,11 @@ down in [`AGENTS.md`](AGENTS.md) so people and agents keep following them.
   CloudBeat; remote browser support.
 - **`/cloudbeat`** and **`/cb-run-auto`** — connect the project to CloudBeat and upload it straight from your
   agent, run tests locally or on CloudBeat, and ask about run results and failures.
-- The `cb-*` skills and the CloudBeat wizard come from the CloudBeat CLI (`npx cloudbeat-cli init --agent
-  claude,copilot,kiro`), which also installs them into any other test project.
+- **`/cloudbeat-fix`** — fixes a broken/flaky test from CloudBeat, from the failure
+  context CloudBeat collected.
+- The `cb-*` skills and the CloudBeat wizard come from the CloudBeat CLI: `npm install` installs them from the
+  CLI version in `package.json` (nothing else is downloaded, so it works on closed networks), and
+  `npx cloudbeat-cli init --agent claude,copilot,kiro` installs them into any other test project.
 - Debug helpers: headed by default, `SLOWMO`, `KEEP_OPEN`, `PWDEBUG`.
 
 ## Quick start
@@ -99,12 +104,14 @@ Requires Node.js 18+ and npm.
 ```bash
 git clone https://github.com/cloudbeat-io/playwright-cucumber-ai-template.git
 cd playwright-cucumber-ai-template
-npm install                       # install dependencies
+npm install                       # install dependencies and the CloudBeat agent skills
 npx playwright install chromium   # install the Chromium browser
 npm test                          # run the sample suite in a visible browser
 ```
 
 Then open the folder in Claude Code, GitHub Copilot or Kiro and try `/cb-generate` with a flow of your own.
+If the agent doesn't list the `cb-*` skills (for example because npm ran with `--ignore-scripts`), run
+`npm run setup:agents` and start a new agent session.
 
 ## Running Tests
 
@@ -166,22 +173,30 @@ SLOWMO=1000 KEEP_OPEN=1 npm run test:brewline
 
 ## Working with an AI agent
 
-The repo ships skills for Claude Code (`.claude/skills/`), GitHub Copilot (`.github/skills/`) and Kiro
-(`.kiro/skills/`), plus the project rules in `AGENTS.md`. Claude Code reads it through `CLAUDE.md`, GitHub
+`npm install` installs CloudBeat's skills for Claude Code (`.claude/skills/`), GitHub Copilot (`.github/skills/`)
+and Kiro (`.kiro/skills/`) from the CloudBeat CLI; the repo holds the project rules in `AGENTS.md`, which also
+tells the agent which workflow to use for which request. Claude Code reads it through `CLAUDE.md`, GitHub
 Copilot directly and through `.github/copilot-instructions.md`, Kiro through `.kiro/steering/project.md`,
 and other agents (Codex, Cursor, Gemini CLI, …) read it directly; agents without skill support follow the
 `SKILL.md` files as plain instructions.
 
 GitHub Copilot picks up the skills in VS Code agent mode, Copilot CLI and the Copilot cloud agent; invoke
-them as `/cb-generate`, `/cb-run-manual`, … or just describe the task.
+them as `/cb-generate`, `/cb-run-manual`, … or just describe the task. For the cloud agent,
+`.github/workflows/copilot-setup-steps.yml` installs the dependencies and the skills before it starts.
+
+The skills are gitignored rather than committed, so they always match the CLI version in `package.json`. To get
+newer ones, update `@cloudbeat/cli` and run `npm install` (or `npm run setup:agents`; add `-- --force` to replace
+files you changed). Put your own rules in `AGENTS.md`, not in the skill files.
 
 | Skill | What it does |
 |---|---|
+| `cb-design` | Story or acceptance criteria → manual test cases, checked in the app, created in Xray and linked to the story |
 | `cb-generate` | Recording / chat description / Xray test case → `.feature` + page objects + step definitions, then runs the new scenario |
 | `cb-run-manual` | Executes a manual test case step by step in a visible browser and writes a test report |
-| `playwright-cli` | Low-level browser control used by the two skills above |
+| `playwright-cli` | Low-level browser control used by the skills above |
 | `cloudbeat-setup` | CloudBeat's own setup wizard (`/cloudbeat`, `/cloudbeat-sync`, `/cloudbeat-kit` in Claude Code): create the CloudBeat project, upload or Git-sync the code |
 | `cb-run-auto` | Runs the tests locally or on CloudBeat and answers questions about runs, results and failures |
+| `/cloudbeat-fix` | Fixes a broken/flaky test from CloudBeat (a Claude Code command; other agents follow `.claude/commands/cloudbeat-fix.md`) |
 
 ### Record a new scenario
 
@@ -316,13 +331,15 @@ in the URL of the result page in CloudBeat).
 │   ├── navigation.ts             # Opens pages and checks the HTTP answer
 │   └── world.ts                  # Browser per scenario, CloudBeat hooks, debug options
 ├── scripts/cloudbeat-set-url.mjs # Saves the CloudBeat URL for the CLI (custom / self-hosted CloudBeat)
-├── .claude/skills/               # Claude Code skills (cb-generate, cb-run-manual, cb-run-auto and cloudbeat-setup,
-│                                 #   installed by the CloudBeat CLI; playwright-cli)
-├── .claude/commands/             # /cloudbeat, /cloudbeat-sync, /cloudbeat-kit (installed by the CloudBeat CLI)
+├── scripts/install-agent-skills.mjs # npm install / npm run setup:agents: CloudBeat skills from the CLI
+├── .claude/skills/               # Claude Code skills: playwright-cli; cb-design, cb-generate, cb-run-manual,
+│                                 #   cb-run-auto, cloudbeat-setup (installed from the CloudBeat CLI, gitignored)
+├── .claude/commands/             # /cloudbeat, /cloudbeat-sync, /cloudbeat-kit, /cloudbeat-fix (installed, gitignored)
 ├── .claude/settings.json         # Blocks agents from reading ~/.cloudbeat (API key)
-├── .github/skills/               # GitHub Copilot copies of the same skills
+├── .github/skills/               # GitHub Copilot copies of the same skills (+ a cloudbeat-setup pointer)
 ├── .github/copilot-instructions.md # Points GitHub Copilot to AGENTS.md + Copilot specifics
-├── .kiro/skills/                 # Kiro copies of the same skills
+├── .github/workflows/copilot-setup-steps.yml # Prepares the Copilot cloud agent (npm ci + skills)
+├── .kiro/skills/                 # Kiro copies of the same skills (+ a cloudbeat-setup pointer)
 ├── .kiro/steering/project.md     # Points Kiro to AGENTS.md
 ├── AGENTS.md                     # Project rules for all AI agents (and humans)
 ├── CLAUDE.md                     # Imports AGENTS.md + Claude Code specifics
@@ -354,7 +371,7 @@ Generated, gitignored: `reports/` (Cucumber HTML report, CloudBeat attachments),
 3. Update `AGENTS.md` (intro, commands, locator fallback attribute) and the `package.json`
    name/scripts.
 4. Put rules specific to your app in `AGENTS.md`: the `cb-generate` skill studies the project (and reads
-   `AGENTS.md`) before writing code. Don't edit the `cb-*` skills themselves; `npx cloudbeat-cli init` updates them.
+   `AGENTS.md`) before writing code. Don't edit the `cb-*` skills themselves; updating `@cloudbeat/cli` and running `npm install` updates them.
 
 ## Adding a Step Definition by hand
 

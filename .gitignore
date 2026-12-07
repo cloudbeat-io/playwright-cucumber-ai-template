@@ -15,3 +15,10 @@ test-results/
 *.zip
 # CloudBeat Cucumber formatter output (written on CloudBeat agents)
 .CB_TEST_RESULTS.json
+# CloudBeat agent skills and setup wizard: installed by `npm install` from the CloudBeat CLI
+# (scripts/install-agent-skills.mjs), so they always match the CLI version in package.json
+.claude/skills/cb-*/
+.claude/skills/cloudbeat-setup/
+.claude/commands/cloudbeat*.md
+.github/skills/cb-*/
+.kiro/skills/cb-*/
