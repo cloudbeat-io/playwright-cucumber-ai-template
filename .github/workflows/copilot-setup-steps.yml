@@ -12,7 +12,8 @@ on:
 
 jobs:
   copilot-setup-steps:
-    runs-on: ubuntu-latest
+    # Playwright 1.57 (the version CloudBeat runs) has no browsers for ubuntu-latest, which is Ubuntu 26.04 now
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
