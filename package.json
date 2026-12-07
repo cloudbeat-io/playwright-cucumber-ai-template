@@ -31,7 +31,7 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
-    "@cloudbeat/cli": "5.0.0",
+    "@cloudbeat/cli": "5.1.0",
     "@cucumber/cucumber": "^12.1.0",
     "@playwright/cli": "0.1.22",
     "@playwright/test": "1.57.0",
